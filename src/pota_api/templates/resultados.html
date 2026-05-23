@@ -1,0 +1,103 @@
+{% extends "base.html" %}
+{% block contenido %}
+<section class="hero resultados-hero">
+    <div>
+        <p class="etiqueta">Capítulo 6</p>
+        <h1>Tablas de resultados para Tesis I</h1>
+        <p class="texto">Esta pestaña muestra únicamente las tablas que se deben completar en la sección de resultados: matrices de confusión, eficacia, eficiencia operativa y variabilidad del error. Los valores se actualizan con los registros ingresados desde Operación y completados en Supervisión.</p>
+    </div>
+    <div class="acciones vertical">
+        <button class="boton primario" id="btnActualizarResultados">Actualizar tablas</button>
+        <a class="boton secundario" href="/api/exportar/resultados.xlsx">Exportar Excel</a>
+        <button class="boton discreto" id="btnCopiarTodo">Copiar todo</button>
+    </div>
+</section>
+
+<section class="grid cuatro">
+    <div class="tarjeta metrica"><span>Lotes con registros</span><strong id="resLotes">0</strong><p>Base para eficiencia y variabilidad.</p></div>
+    <div class="tarjeta metrica"><span>Unidades supervisadas</span><strong id="resUnidades">0</strong><p>Base para matrices y métricas.</p></div>
+    <div class="tarjeta metrica"><span>Pendientes</span><strong id="resPendientes">0</strong><p>Falta método manual o Gold Standard.</p></div>
+    <div class="tarjeta metrica"><span>Kappa de Fleiss</span><strong id="resKappa">-</strong><p>Concordancia del Gold Standard.</p></div>
+</section>
+
+<section class="tarjeta resultado-tabla tabla-tesis">
+    <div class="encabezado-seccion">
+        <div>
+            <h2>Tabla 3. Matriz de confusión del sistema de visión computacional frente al Gold Standard</h2>
+            <p class="ayuda">La clase positiva es “mal estado”. Esta tabla compara la predicción del sistema contra la referencia de verdad.</p>
+        </div>
+        <button class="boton discreto copiar-tabla" data-tabla="tablaSistema">Copiar tabla</button>
+    </div>
+    <div id="tablaSistema" class="tabla-copiable"></div>
+    <div id="textoTablaSistema" class="texto-descriptivo-tabla"></div>
+</section>
+
+<section class="tarjeta resultado-tabla tabla-tesis">
+    <div class="encabezado-seccion">
+        <div>
+            <h2>Tabla 4. Matriz de confusión del método manual tradicional frente al Gold Standard</h2>
+            <p class="ayuda">Esta tabla compara la clasificación manual contra la misma referencia usada para el sistema.</p>
+        </div>
+        <button class="boton discreto copiar-tabla" data-tabla="tablaManual">Copiar tabla</button>
+    </div>
+    <div id="tablaManual" class="tabla-copiable"></div>
+    <div id="textoTablaManual" class="texto-descriptivo-tabla"></div>
+</section>
+
+<section class="tarjeta resultado-tabla tabla-tesis">
+    <div class="encabezado-seccion">
+        <div>
+            <h2>Tabla 5. Comparación descriptiva de eficacia de clasificación</h2>
+            <p class="ayuda">Se calcula desde las matrices de confusión: Accuracy, precisión, recall, F1-Score y tasa de error.</p>
+        </div>
+        <button class="boton discreto copiar-tabla" data-tabla="tablaEficacia">Copiar tabla</button>
+    </div>
+    <div id="tablaEficacia" class="tabla-copiable"></div>
+    <div id="textoTablaEficacia" class="texto-descriptivo-tabla"></div>
+</section>
+
+<section class="tarjeta resultado-tabla tabla-tesis">
+    <div class="encabezado-seccion">
+        <div>
+            <h2>Tabla 6. Comparación descriptiva de eficiencia operativa</h2>
+            <p class="ayuda">Compara el tiempo de clasificación por lote o volumen evaluado. No mide descarga, traslado, carga, hielo ni transporte.</p>
+        </div>
+        <button class="boton discreto copiar-tabla" data-tabla="tablaEficiencia">Copiar tabla</button>
+    </div>
+    <div id="tablaEficiencia" class="tabla-copiable"></div>
+    <div id="textoTablaEficiencia" class="texto-descriptivo-tabla"></div>
+</section>
+
+<section class="tarjeta resultado-tabla tabla-tesis">
+    <div class="encabezado-seccion">
+        <div>
+            <h2>Tabla 7. Comparación descriptiva de variabilidad del error</h2>
+            <p class="ayuda">Compara la desviación estándar de la tasa de error por lote frente al Gold Standard.</p>
+        </div>
+        <button class="boton discreto copiar-tabla" data-tabla="tablaVariabilidad">Copiar tabla</button>
+    </div>
+    <div id="tablaVariabilidad" class="tabla-copiable"></div>
+    <div id="textoTablaVariabilidad" class="texto-descriptivo-tabla"></div>
+</section>
+
+<section class="grid dos">
+    <div class="tarjeta">
+        <h2>Parámetros que alimentan las tablas</h2>
+        <div class="lista-clave">
+            <p><strong>Clasificación del sistema:</strong> se genera desde cámara, imagen individual o lote de imágenes.</p>
+            <p><strong>Método manual:</strong> se completa en Supervisión después del escaneo.</p>
+            <p><strong>Gold Standard:</strong> se completa en Supervisión como referencia de verdad.</p>
+            <p><strong>Tiempo del sistema:</strong> se registra durante captura, procesamiento y emisión del resultado.</p>
+            <p><strong>Tiempo manual:</strong> se registra o estima durante la revisión manual del lote o unidad evaluada.</p>
+        </div>
+    </div>
+    <div class="tarjeta">
+        <h2>Texto general para pegar</h2>
+        <p class="ayuda">Se genera con los datos actuales. Revísalo antes de pegarlo en el documento.</p>
+        <textarea id="textoResultados" class="texto-pegar" readonly></textarea>
+        <button class="boton secundario" id="btnCopiarTexto">Copiar texto</button>
+    </div>
+</section>
+
+<script src="/static/js/resultados.js"></script>
+{% endblock %}

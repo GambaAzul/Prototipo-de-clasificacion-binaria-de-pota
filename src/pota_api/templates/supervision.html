@@ -1,0 +1,51 @@
+{% extends "base.html" %}
+{% block contenido %}
+<section class="hero compacto">
+    <div>
+        <p class="etiqueta">Post análisis</p>
+        <h1>Supervisión para métricas</h1>
+        <p class="texto">Después del escaneo, complete el resultado del método manual y el Gold Standard. Con esos datos se calculan la matriz de confusión, Accuracy, precisión, recall, F1-Score y tasa de error.</p>
+    </div>
+</section>
+
+<section class="grid tres">
+    <div class="tarjeta metrica"><span>Registros revisados</span><strong id="supervisados">0</strong><p>Total con Gold Standard registrado.</p></div>
+    <div class="tarjeta metrica"><span>Pendientes</span><strong id="pendientes">0</strong><p>Faltan por confirmar.</p></div>
+    <div class="tarjeta metrica"><span>Uso</span><strong>GS</strong><p>Gold Standard como referencia.</p></div>
+</section>
+
+<section class="tarjeta">
+    <div class="encabezado-seccion">
+        <div>
+            <h2>Revisión de capturas</h2>
+            <p class="ayuda">El sistema conserva su predicción original. Aquí solo se completa la evaluación posterior para que las métricas tengan referencia válida. La tabla muestra los registros más recientes.</p><p class="ayuda" id="mostradosSupervision"></p>
+        </div>
+        <div class="acciones vertical">
+            <button class="boton secundario" id="btnMasSupervision">Ver registros anteriores</button>
+        </div>
+    </div>
+    <div class="tabla-contenedor">
+        <table>
+            <thead>
+                <tr>
+                    <th>ID</th>
+                    <th>Embarcación</th>
+                    <th>Sistema</th>
+                    <th>Método manual</th>
+                    <th>Gold Standard</th>
+                    <th>Estado</th>
+                    <th>Acción</th>
+                </tr>
+            </thead>
+            <tbody id="tablaSupervision"></tbody>
+        </table>
+    </div>
+</section>
+
+<section class="tarjeta">
+    <h2>Cómo se justifican las métricas</h2>
+    <p class="texto">Las métricas no salen solo del escaneo. Primero se necesita una referencia de verdad. Por eso, cada registro debe tener: predicción del sistema, resultado del método manual y Gold Standard. Con esas tres columnas se comparan ambos métodos frente a la misma referencia.</p>
+</section>
+
+<script src="/static/js/supervision.js"></script>
+{% endblock %}

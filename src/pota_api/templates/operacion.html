@@ -1,0 +1,104 @@
+{% extends "base.html" %}
+{% block contenido %}
+<section class="hero">
+    <div>
+        <p class="etiqueta">Flujo guiado</p>
+        <h1>Clasificación de pota por embarcación</h1>
+        <p class="texto">Primero registre la embarcación. Luego active la cámara o cargue imágenes; el sistema clasificará cada captura como buen estado o mal estado.</p>
+    </div>
+    <div class="tarjeta estado" id="estadoJornada">
+        <span>Estado</span>
+        <strong>Sin jornada activa</strong>
+        <p>Complete los datos iniciales para iniciar.</p>
+    </div>
+</section>
+
+<section class="grid dos">
+    <div class="tarjeta">
+        <h2>1. Datos obligatorios</h2>
+        <p class="ayuda">Estos datos alimentan la guía de observación y el dashboard. Sin ellos no se habilita la captura.</p>
+        <form id="formJornada" class="formulario">
+            <label>Nombre de embarcación
+                <input name="nombre_embarcacion" required placeholder="Ejemplo: San Pedro">
+            </label>
+            <label>Tonelaje máximo
+                <input name="tonelaje_maximo" type="number" step="0.01" min="0.01" required placeholder="Ejemplo: 18">
+            </label>
+            <label>Toneladas efectivas
+                <input name="toneladas_efectivas" type="number" step="0.01" min="0.01" required placeholder="Ejemplo: 14">
+            </label>
+            <label>Fecha
+                <input name="fecha" type="date" required>
+            </label>
+            <button class="boton primario" type="submit">Crear jornada e iniciar</button>
+        </form>
+    </div>
+
+    <div class="tarjeta">
+        <h2>2. Captura</h2>
+        <p class="ayuda">Intervalo de 3 segundos por captura. El sistema clasifica automáticamente cada imagen capturada.</p>
+        <div class="visor">
+            <video id="video" autoplay playsinline></video>
+            <canvas id="canvas" width="640" height="480"></canvas>
+            <div class="estado-captura" id="estadoCaptura">Cámara detenida</div>
+        </div>
+        <div class="acciones">
+            <button class="boton primario" id="btnCamara">Activar cámara</button>
+            <button class="boton secundario" id="btnDetener">Detener</button>
+            <button class="boton peligro" id="btnFinalizar">Finalizar jornada</button>
+        </div>
+    </div>
+</section>
+
+
+<section class="grid dos">
+    <div class="tarjeta">
+        <h2>3. Analizar imagen por unidad</h2>
+        <p class="ayuda">Permite subir una imagen individual de pota. El sistema clasifica automáticamente y deja el registro pendiente de supervisión posterior.</p>
+        <form id="formImagenUnidad" class="formulario">
+            <label>Imagen individual
+                <input name="archivo" type="file" accept="image/*" required>
+            </label>
+            <button class="boton primario" type="submit">Analizar imagen por unidad</button>
+        </form>
+        <p class="ayuda" id="estadoImagenUnidad">Esperando imagen.</p>
+    </div>
+
+    <div class="tarjeta">
+        <h2>4. Analizar lote de imágenes</h2>
+        <p class="ayuda">Permite subir varias imágenes en una sola carga. Cada imagen se clasifica automáticamente y queda registrada para supervisión posterior.</p>
+        <form id="formImagenLote" class="formulario">
+            <label>Lote de imágenes
+                <input name="archivos" type="file" accept="image/*" multiple required>
+            </label>
+            <button class="boton primario" type="submit">Analizar lote de imágenes</button>
+        </form>
+        <p class="ayuda" id="estadoImagenLote">Esperando lote.</p>
+    </div>
+</section>
+
+<section class="grid tres">
+    <div class="tarjeta metrica">
+        <span>Buenas</span>
+        <strong id="buenas">0</strong>
+        <p>Destino operativo: exportación.</p>
+    </div>
+    <div class="tarjeta metrica">
+        <span>Mal estado</span>
+        <strong id="malas">0</strong>
+        <p>Destino operativo: mercado/descarte.</p>
+    </div>
+    <div class="tarjeta metrica">
+        <span>Incidencias</span>
+        <strong id="incidencias">0</strong>
+        <p>No pota u objeto no reconocido.</p>
+    </div>
+</section>
+
+<section class="tarjeta">
+    <h2>Nota de alcance</h2>
+    <p class="texto">El sistema clasifica visualmente la pota en buen estado o mal estado. No estima peso individual por imagen. El tonelaje ingresado se distribuye proporcionalmente al finalizar, según los registros válidos de clasificación.</p>
+</section>
+
+<script src="/static/js/operacion.js"></script>
+{% endblock %}

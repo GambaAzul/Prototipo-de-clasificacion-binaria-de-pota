@@ -1,0 +1,30 @@
+<!doctype html>
+<html lang="es">
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Pota Vision</title>
+    <link rel="stylesheet" href="/static/css/app.css">
+</head>
+<body>
+    <div class="fondo"></div>
+    <header class="barra">
+        <div class="marca">
+            <div class="marca-simbolo">PV</div>
+            <div>
+                <strong>Pota Vision</strong>
+                <span>Clasificación binaria asistida</span>
+            </div>
+        </div>
+        <nav>
+            <a href="/operacion">Operación</a>
+            <a href="/supervision">Supervisión</a>
+            <a href="/dashboard">Dashboard</a>
+            <a href="/resultados">Resultados</a>
+        </nav>
+    </header>
+    <main class="contenedor">
+        {% block contenido %}{% endblock %}
+    </main>
+</body>
+</html>

@@ -1,0 +1,168 @@
+{% extends "base.html" %}
+{% block contenido %}
+<section class="hero">
+    <div>
+        <p class="etiqueta">Panel de resultados</p>
+        <h1>Dashboard de clasificación</h1>
+        <p class="texto">Resumen operativo por embarcación, distribución de resultados, métricas frente al Gold Standard y registros de guía de observación.</p>
+    </div>
+    <div class="acciones vertical">
+        <a class="boton secundario" href="/api/exportar/registros.csv">Exportar CSV</a>
+    </div>
+</section>
+
+<section class="grid cuatro">
+    <div class="tarjeta metrica"><span>Toneladas registradas</span><strong id="toneladasTotal">0</strong><p>Total declarado.</p></div>
+    <div class="tarjeta metrica"><span>Exportación</span><strong id="toneladasExportacion">0</strong><p>Estimación por pota buena.</p></div>
+    <div class="tarjeta metrica"><span>Mercado/Descarte</span><strong id="toneladasMercado">0</strong><p>Estimación por pota mala.</p></div>
+    <div class="tarjeta metrica"><span>Registros válidos</span><strong id="registrosValidos">0</strong><p>Buenas + malas.</p></div>
+</section>
+
+<section class="grid cuatro">
+    <div class="tarjeta metrica"><span>Registros supervisados</span><strong id="supervisados">0</strong><p>Usados para métricas.</p></div>
+    <div class="tarjeta metrica"><span>Pendientes de revisión</span><strong id="pendientesSupervision">0</strong><p>Falta método manual o Gold Standard.</p></div>
+    <div class="tarjeta metrica"><span>Tiempo sistema</span><strong id="tiempoSistemaPromedio">0</strong><p>Segundos por captura.</p></div>
+    <div class="tarjeta metrica"><span>Tiempo manual</span><strong id="tiempoManualPromedio">0</strong><p>Segundos por revisión.</p></div>
+</section>
+
+<section class="grid dos">
+    <div class="tarjeta">
+        <h2>Distribución de resultados</h2>
+        <p class="ayuda">Muestra cuántas capturas terminaron en buen estado, mal estado o incidencias operativas.</p>
+        <canvas class="grafico" id="graficoDistribucion"></canvas>
+    </div>
+    <div class="tarjeta">
+        <h2>Toneladas por embarcación</h2>
+        <p class="ayuda">Resume las toneladas efectivas declaradas por embarcación y sirve como base para el reparto proporcional del resultado operativo.</p>
+        <canvas class="grafico" id="graficoEmbarcaciones"></canvas>
+    </div>
+</section>
+
+<section class="grid dos">
+    <div class="tarjeta">
+        <h2>Matriz de confusión del sistema</h2>
+        <p class="ayuda">Compara la predicción computacional contra el Gold Standard.</p>
+        <div class="matriz" id="matrizSistema"></div>
+        <div class="glosario-matriz">
+            <p><strong>VP:</strong> potas en mal estado correctamente detectadas como mal estado.</p>
+            <p><strong>FP:</strong> potas buenas marcadas erróneamente como mal estado.</p>
+            <p><strong>FN:</strong> potas en mal estado que el sistema no detectó como tales.</p>
+            <p><strong>VN:</strong> potas buenas correctamente clasificadas como buen estado.</p>
+        </div>
+    </div>
+    <div class="tarjeta">
+        <h2>Matriz de confusión manual</h2>
+        <p class="ayuda">Compara la clasificación manual contra el mismo Gold Standard.</p>
+        <div class="matriz" id="matrizManual"></div>
+        <div class="glosario-matriz">
+            <p><strong>VP:</strong> potas en mal estado correctamente detectadas por el método manual.</p>
+            <p><strong>FP:</strong> potas buenas marcadas por el operario como mal estado.</p>
+            <p><strong>FN:</strong> potas en mal estado que el operario dejó pasar como buenas.</p>
+            <p><strong>VN:</strong> potas buenas correctamente reconocidas por el método manual.</p>
+        </div>
+    </div>
+</section>
+
+<section class="grid dos">
+    <div class="tarjeta">
+        <h2>Métricas del sistema</h2>
+        <p class="ayuda">Accuracy, precisión, recall, F1-Score y tasa de error calculadas con la matriz del sistema.</p>
+        <div class="lista-metricas" id="metricasSistema"></div>
+        <div class="glosario-matriz">
+            <p><strong>Accuracy:</strong> proporción total de aciertos del sistema.</p>
+            <p><strong>Precisión:</strong> de las potas marcadas como mal estado, cuántas realmente eran mal estado.</p>
+            <p><strong>Recall:</strong> de las potas realmente en mal estado, cuántas fueron detectadas.</p>
+            <p><strong>F1-Score:</strong> equilibrio entre precisión y recall.</p>
+        </div>
+    </div>
+    <div class="tarjeta">
+        <h2>Métricas del método manual</h2>
+        <p class="ayuda">Las mismas métricas calculadas para la clasificación manual, usando la misma referencia de verdad.</p>
+        <div class="lista-metricas" id="metricasManual"></div>
+        <div class="glosario-matriz">
+            <p><strong>Tasa de error:</strong> proporción de clasificaciones incorrectas frente al Gold Standard.</p>
+            <p><strong>Comparación justa:</strong> el sistema y el método manual se miden contra la misma referencia.</p>
+        </div>
+    </div>
+</section>
+
+<section class="tarjeta">
+    <h2>Comparación de eficiencia operativa</h2>
+    <p class="ayuda">Compara el tiempo promedio del sistema de visión computacional contra el tiempo promedio del método manual. Esta parte responde al objetivo de eficiencia operativa.</p>
+    <div class="lista-metricas" id="comparacionTiempos"></div>
+    <div class="glosario-matriz" id="tiemposDetalle"></div>
+</section>
+
+<section class="tarjeta">
+    <div class="encabezado-seccion">
+        <div>
+            <h2>Registros de clasificación</h2>
+            <p class="ayuda">Se muestran los registros más recientes. Use “Ver registros anteriores” para revisar capturas antiguas sin cargar toda la tabla de golpe.</p>
+            <p class="ayuda" id="mostradosRegistros"></p>
+        </div>
+        <button class="boton secundario" id="btnMasRegistros">Ver registros anteriores</button>
+    </div>
+    <div class="tabla-contenedor">
+        <table>
+            <thead>
+                <tr>
+                    <th>ID</th>
+                    <th>Fecha</th>
+                    <th>Sistema</th>
+                    <th>Final</th>
+                    <th>Manual</th>
+                    <th>Gold Standard</th>
+                    <th>Estado</th>
+                    <th>Incidencia</th>
+                </tr>
+            </thead>
+            <tbody id="tablaRegistros"></tbody>
+        </table>
+    </div>
+</section>
+
+<section class="grid dos">
+    <div class="tarjeta">
+        <h2>Variabilidad del error</h2>
+        <p class="ayuda">Expresa cuánto cambia la tasa de error entre jornadas. Un valor menor indica mayor consistencia del método.</p>
+        <div class="lista-metricas" id="variabilidadError"></div>
+        <div id="variabilidadDetalle" class="glosario-matriz"></div>
+    </div>
+    <div class="tarjeta">
+        <h2>Información del modelo</h2>
+        <p id="modeloInfo" class="texto"></p>
+        <p class="ayuda">El sistema clasifica visualmente. El peso individual se registra fuera del alcance del modelo; el tonelaje se distribuye proporcionalmente para resumen operativo.</p>
+    </div>
+</section>
+
+<section class="tarjeta">
+    <div class="encabezado-seccion">
+        <div>
+            <h2>Datos editables de embarcaciones</h2>
+            <p class="ayuda">Permite corregir nombre, fecha, tonelaje máximo y toneladas efectivas si se registró un dato errado.</p>
+        </div>
+    </div>
+    <div class="tabla-contenedor">
+        <table>
+            <thead>
+                <tr>
+                    <th>ID</th>
+                    <th>Embarcación</th>
+                    <th>Fecha</th>
+                    <th>Tonelaje máximo</th>
+                    <th>Toneladas efectivas</th>
+                    <th>Registros</th>
+                    <th>Acción</th>
+                </tr>
+            </thead>
+            <tbody id="tablaEmbarcaciones"></tbody>
+        </table>
+    </div>
+    <div class="acciones paginacion-tabla paginacion-google">
+        <span class="ayuda" id="mostradosEmbarcaciones">Mostrando 0 embarcaciones.</span>
+        <div class="numeros-paginacion" id="paginacionEmbarcaciones"></div>
+    </div>
+</section>
+
+<script src="/static/js/dashboard.js"></script>
+{% endblock %}

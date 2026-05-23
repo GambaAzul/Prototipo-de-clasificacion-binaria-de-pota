@@ -1,0 +1,5 @@
+[project]
+name = "pota-vision-taller-integrador"
+version = "15.0.0"
+description = "Sistema simplificado para clasificación binaria de pota"
+requires-python = ">=3.11"
